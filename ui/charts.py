@@ -1,5 +1,6 @@
 from matplotlib.figure import Figure
 import seaborn as sns
+from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay
 
 
 def class_balance(y):
@@ -31,6 +32,25 @@ def correlation(df):
     ax = fig.subplots()
     sns.heatmap(df.corr(), annot=True, fmt=".2f", cmap="coolwarm", center=0, ax=ax)
     ax.set_title("Correlation matrix")
+    fig.tight_layout()
+    return fig
+
+
+def confusion(matrix, title="Confusion matrix"):
+    fig = Figure(figsize=(4, 3.5))
+    ax = fig.subplots()
+    ConfusionMatrixDisplay(matrix, display_labels=["No claim", "Claim"]).plot(ax=ax, cmap="Blues", colorbar=False, values_format="d")
+    ax.set_title(title)
+    fig.tight_layout()
+    return fig
+
+
+def roc(test, name):
+    fig = Figure(figsize=(4.5, 4))
+    ax = fig.subplots()
+    RocCurveDisplay(fpr=test["fpr"], tpr=test["tpr"], roc_auc=test["auc"], name=name).plot(ax=ax)
+    ax.plot([0, 1], [0, 1], "k--")
+    ax.set_title("ROC curve")
     fig.tight_layout()
     return fig
 
