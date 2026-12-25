@@ -1,3 +1,4 @@
+import pandas as pd
 from sklearn.model_selection import GridSearchCV, RandomizedSearchCV, StratifiedKFold, cross_validate
 
 from .config import N_FOLDS, RANDOM_STATE
@@ -48,3 +49,8 @@ def train_model(name, df):
     return {"name": name, "pipeline": pipeline, "best_params": best_params,
             "cv_default": cv_default, "cv_tuned": cv_tuned, "test": test}
 
+
+def feature_importance(pipeline):
+    names = pipeline[0].get_feature_names_out()
+    values = pipeline[-1].feature_importances_
+    return pd.Series(values, index=names).sort_values(ascending=False)

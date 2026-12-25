@@ -54,3 +54,29 @@ def roc(test, name):
     fig.tight_layout()
     return fig
 
+
+def cv_vs_test(models):
+    names = list(models)
+    cv = [models[n]["cv_tuned"]["f1_mean"] for n in names]
+    std = [models[n]["cv_tuned"]["f1_std"] for n in names]
+    test = [models[n]["test"]["f1"] for n in names]
+    x = range(len(names))
+    fig = Figure(figsize=(8, 4))
+    ax = fig.subplots()
+    ax.bar([i - 0.2 for i in x], cv, 0.4, yerr=std, capsize=3, label="Cross-validation F1", color="#84b9f3")
+    ax.bar([i + 0.2 for i in x], test, 0.4, label="Test F1", color="#1757ac")
+    ax.set_xticks(list(x), names)
+    ax.set_ylim(0, 1)
+    ax.legend()
+    ax.set_title("F1: cross-validation vs test")
+    fig.tight_layout()
+    return fig
+
+
+def importance(values):
+    fig = Figure(figsize=(7, 4.5))
+    ax = fig.subplots()
+    values.head(10).sort_values().plot.barh(ax=ax, color="#4C72B0")
+    ax.set_title("Feature importance")
+    fig.tight_layout()
+    return fig

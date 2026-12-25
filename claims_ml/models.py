@@ -1,15 +1,17 @@
 import numpy as np
 from scipy.stats import loguniform, randint, uniform
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.naive_bayes import GaussianNB
 from sklearn.pipeline import make_pipeline
+from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 from .config import RANDOM_STATE
 from .preprocessing import make_preprocessor
 
-MODEL_NAMES = ["Naive Bayes", "Decision Tree", "Random Forest", "XGBoost"]
+MODEL_NAMES = ["Naive Bayes", "Decision Tree", "Random Forest", "XGBoost", "SVM"]
 
 
 def make_model(name):
@@ -21,6 +23,8 @@ def make_model(name):
         return RandomForestClassifier(random_state=RANDOM_STATE)
     if name == "XGBoost":
         return XGBClassifier(random_state=RANDOM_STATE, eval_metric="logloss", n_jobs=1)
+    if name == "SVM":
+        return CalibratedClassifierCV(SVC(random_state=RANDOM_STATE), ensemble=False)
 
 
 def build_pipeline(name):
@@ -35,6 +39,13 @@ PARAM_GRIDS = {
         "decisiontreeclassifier__min_samples_leaf": [1, 5, 10, 20, 40, 80],
         "decisiontreeclassifier__ccp_alpha": [0.0, 0.0005, 0.001],
     },
+    "SVM": [
+        {"calibratedclassifiercv__estimator__kernel": ["linear"],
+         "calibratedclassifiercv__estimator__C": [0.01, 0.1, 1, 10]},
+        {"calibratedclassifiercv__estimator__kernel": ["rbf"],
+         "calibratedclassifiercv__estimator__C": [0.1, 1, 10, 100],
+         "calibratedclassifiercv__estimator__gamma": [0.001, 0.01, 0.1, "scale"]},
+    ],
 }
 
 PARAM_DISTRIBUTIONS = {
